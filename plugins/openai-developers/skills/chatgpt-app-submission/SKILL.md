@@ -1,4 +1,5 @@
 ---
+name: chatgpt-app-submission
 description: Use for ChatGPT Apps or plugin directory submission, review preparation, test cases, or migrating an old submission import file. Inspect the implementation and prepare the requested plugin package or review materials locally.
 ---
 
