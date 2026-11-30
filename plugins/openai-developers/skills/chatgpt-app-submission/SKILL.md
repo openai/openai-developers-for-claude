@@ -39,7 +39,7 @@ Check tool names, tool descriptions, and widget CSP metadata while inspecting th
 
 ## Test Case Rules
 
-For initial MCP review, prepare exactly five positive and three negative test cases. Give each a `description` and `prompt`. Positive cases require `tools_triggered` as a string and an observable `expected_behavior`. Skills-only plugins need neither MCP cases nor a walkthrough.
+For initial MCP review, prepare exactly five positive and three negative test cases. For each positive and negative case, put the exact request the reviewer should run in both `description` and `prompt`. Review preparation uses `description` as the input. Positive cases require `tools_triggered` as a string and an observable `expected_behavior`. Skills-only plugins need neither MCP cases nor a walkthrough.
 
 - Positive test cases must use exact MCP action names in `tools_triggered`.
 - Positive prompts should cover the main tool-backed workflows and edge conditions that review should exercise.
@@ -50,7 +50,7 @@ For initial MCP review, prepare exactly five positive and three negative test ca
 
 For a new portable package, put `plugin.json` at the ZIP root. Include `mcp.json` for MCP connections, any skills, and referenced assets. Validate the layout and listing metadata against the package guide. Inspect the archive for secrets and unrelated files.
 
-- Treat `chatgpt-app-submission.json` as migration input. Preserve it outside the ZIP. Verify its claims, map `user_prompt` to `prompt` and `expected_output` to `expected_behavior`.
+- Treat `chatgpt-app-submission.json` as migration input. Preserve it outside the ZIP. Verify its claims. For each positive and negative case, copy `user_prompt` verbatim into both `description` and `prompt`. Map `expected_output` to `expected_behavior`.
 - With one MCP server, put `test_cases.positive`, `test_cases.negative`, and `demo_recording_url` under `extensions["com.openai"].review`. Request an accessible walkthrough for MCP review. For multiple servers, check the per-server rules in the submission guide.
 - Put optional release notes at `extensions["com.openai"].publication.release_notes`. If sign-in is required, enter dedicated reviewer credentials privately in the dashboard. Exclude them from the package and chat.
 

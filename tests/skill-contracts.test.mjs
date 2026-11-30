@@ -91,6 +91,8 @@ test("ChatGPT Apps submission skill prepares a plugin ZIP", () => {
 
   assert.match(skill, /plugin ZIP/i);
   assert.match(skill, /five positive and three negative/i);
+  assert.match(skill, /each positive and negative case, put the exact request .* in both `description` and `prompt`/i);
+  assert.match(skill, /each positive and negative case, copy `user_prompt` verbatim into both `description` and `prompt`/i);
   assert.ok(skill.includes('extensions["com.openai"].publication.release_notes'));
   assert.match(skill, /readOnlyHint/);
   assert.match(skill, /openWorldHint.*read-only web search/i);
