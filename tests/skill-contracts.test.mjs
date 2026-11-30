@@ -36,7 +36,7 @@ test("routing descriptions stay sharp for overlapping developer intents", () => 
 
   assert.match(buildApp, /explicitly wants a ChatGPT App/i);
   assert.match(buildApp, /MCP server plus widget UI/i);
-  assert.match(submission, /submission import file from an MCP server/i);
+  assert.match(submission, /plugin directory submission/i);
   assert.match(troubleshooting, /401 invalid_api_key/i);
   assert.match(troubleshooting, /429 insufficient_quota/i);
   assert.match(apiKey, /provider-unspecified AI app/i);
@@ -83,18 +83,51 @@ test("troubleshooting skill classifies concrete OpenAI API failures", () => {
   assert.match(skill, /do not stop at generic "create a fresh key" advice/i);
 });
 
-test("ChatGPT Apps submission skill has import-file output contract", () => {
-  const skill = read(
-    "plugins/openai-developers/skills/chatgpt-app-submission/SKILL.md",
-  );
+test("model selection uses workload docs and migrations verify the target", () => {
+  const skill = read("plugins/openai-developers/skills/openai-docs/SKILL.md");
+  const config = JSON.parse(read("plugins/openai-developers/.mcp.json"));
+  assert.ok(skill.includes(config.mcpServers.openaiDeveloperDocs.url));
 
-  assert.match(skill, /chatgpt-app-submission\.json/);
-  assert.match(skill, /positive and negative test cases/i);
+  assert.match(skill, /developers\.openai\.com\/api\/docs\/models/);
+  assert.match(skill, /selection alone does not require migration metadata/i);
+  assert.match(skill, /latest-model\.md/);
+  assert.match(skill, /latestModelInfo.*migrationGuide.*promptingGuide.*exact URLs/);
+  assert.match(skill, /latest-model\?model=<requested-model>/);
+  assert.match(skill, /guide body covers the requested target/i);
+  assert.match(skill, /shared guide.*explicitly applies.*discard unrelated guidance/i);
+  assert.match(skill, /missing credentials block only the live call/i);
+  assert.match(skill, /preserve the old effective reasoning effort when supported/i);
+});
+
+test("429 guidance distinguishes credit, spend, usage, and rate limits", () => {
+  const skill = read("plugins/openai-developers/skills/openai-api-troubleshooting/SKILL.md");
+
+  assert.match(skill, /`error.code` before `error.type`/);
+  assert.match(skill, /credit_balance_exhausted.*organization\/billing/);
+  assert.match(skill, /organization_spend_limit_exceeded.*organization\/limits/);
+  assert.match(skill, /project_spend_limit_exceeded.*project settings/i);
+  assert.match(skill, /organization_usage_limit_exceeded.*request a higher/i);
+  assert.match(skill, /slow_down.*Retry-After.*gradually/i);
+});
+
+test("submission prepares local plugin review materials and preserves legacy input", () => {
+  const skill = read("plugins/openai-developers/skills/chatgpt-app-submission/SKILL.md");
+
+  assert.match(skill, /developers\.openai\.com\/plugins\/deploy\/submission/);
+  assert.match(skill, /plugin ZIP/i);
+  assert.match(skill, /chatgpt-app-submission\.json.*only as input/i);
+  assert.match(skill, /extensions\["com\.openai"\]\.review/);
+  assert.ok(skill.includes('extensions["com.openai"].publication.release_notes'));
+  assert.match(skill, /five positive and three negative test cases/i);
+  assert.match(skill, /skills-only plugins need neither MCP cases nor a demo/i);
+  assert.match(skill, /tools_triggered.*expected_behavior/);
   assert.match(skill, /readOnlyHint/);
-  assert.match(skill, /openWorldHint/);
+  assert.match(skill, /openWorldHint.*read-only web search/);
   assert.match(skill, /destructiveHint/);
-  assert.match(skill, /outputSchema warnings/i);
-  assert.match(skill, /Sensitive data solicitation/i);
+  assert.match(skill, /structuredContent.*outputSchema/);
+  assert.match(skill, /sensitive data solicitation/i);
+  assert.match(skill, /never put credentials in the package or chat/i);
+  assert.match(skill, /do not upload, submit, publish.*without explicit authorization/i);
 });
 
 test("implementation skills defer to the credential gate before API-backed work", () => {

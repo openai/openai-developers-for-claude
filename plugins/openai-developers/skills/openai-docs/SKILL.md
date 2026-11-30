@@ -4,7 +4,7 @@ description: Use whenever the user asks anything about OpenAI products, APIs, mo
 
 # OpenAI Docs
 
-Use the plugin-provided OpenAI Docs MCP server at `https://developers.openai.com/mcp` first for current OpenAI developer guidance. This skill also owns model selection, API model migration, and prompt-upgrade guidance.
+Use the plugin-provided OpenAI Docs MCP server at `https://developers.openai.com/mcp?source=claude` first for current OpenAI developer guidance. This skill also owns model selection, API model migration, and prompt-upgrade guidance.
 
 ## API Key Setup
 
@@ -14,14 +14,21 @@ Use this skill directly for docs-only questions, citations, model/API guidance, 
 
 For model migration or prompting-guidance requests, retrieve the relevant current guidance before any live-call credential check. Continue with requested source edits and offline validation when no API key is available; skip only validation that actually sends a live API request, and say that it was skipped.
 
-## First Action for Model Requests
+## Model guidance routing
 
-Before inspecting a repository or checking API credentials, classify the model target:
+Classify the request before inspecting the project or checking credentials. Use Docs MCP for the following lookups.
 
-- **Latest/current/newest/recommended/default/flagship/unspecified target:** fetch `https://developers.openai.com/api/docs/guides/latest-model.md` through Docs MCP. Read its `latestModelInfo` block and follow the exact `migrationGuide` and `promptingGuide` URLs it provides. Do not infer those URLs or the current model.
-- **Explicitly named target:** preserve that model and fetch `https://developers.openai.com/api/docs/guides/latest-model?model=<requested-model>` through Docs MCP. For example, use `?model=gpt-5.6` or `?model=gpt-5.3-codex`. Do not substitute the current model or guidance for a different model.
+### Selection and comparison
 
-If a requested page is unavailable, contains only a title or no substantive body, retry the exact URL once through Docs MCP, then use a focused Docs MCP search for the same official guide. If the guide still cannot be retrieved, search only official OpenAI domains such as `developers.openai.com` and `platform.openai.com`. Do not widen to Slack, internal docs, private repositories, or historical launch artifacts. If official sources also fail, state what could not be verified and return bounded uncertainty. Never use bundled or remembered model facts as a fallback.
+For a recommendation, comparison, or capability question, start with the [model catalog](https://developers.openai.com/api/docs/models) and fetch the linked model pages and task guide. For the newest or default general-purpose model, fetch [the latest model guide](https://developers.openai.com/api/docs/guides/latest-model.md). Match the requested modality and workload to documented quality, latency, cost, and context limits. Preserve named models and cite the pages used. Selection alone does not require migration metadata or an API key.
+
+### Migration and prompting
+
+- For a latest, current, default, or unspecified general-purpose target, fetch `https://developers.openai.com/api/docs/guides/latest-model.md`. Read `latestModelInfo`. Resolve its opaque `migrationGuide` and `promptingGuide` paths against `https://developers.openai.com` and fetch those exact URLs. If both point into one page, use the indicated sections.
+- For an explicit target, preserve its model ID. Fetch `https://developers.openai.com/api/docs/guides/latest-model?model=<requested-model>` for general-purpose models. For specialized workloads such as image generation or audio, follow the model catalog to the relevant model page and task guide.
+- Verify that the guide body covers the requested target. A model query can return the default guide. Accept a shared guide when it explicitly applies to the target, even if its metadata names another model. Discard unrelated guidance and look up the exact model and task instead.
+
+If a page is unavailable or has no substantive body, retry the exact URL once through Docs MCP. Then search Docs MCP for the specific model or page. Limit web fallback to official OpenAI domains such as `developers.openai.com` and `platform.openai.com`. Do not use private sources or bundled model snapshots to fill gaps. If required metadata or target-specific guidance is still missing, state what could not be verified. Do not invent model facts or migration steps or substitute another target.
 
 ## Source Priority
 
@@ -31,9 +38,6 @@ If a requested page is unavailable, contains only a title or no substantive body
 4. For API reference, schema, parameter, or required-field questions, use `get_openapi_spec` when available alongside the relevant guide.
 5. Use `list_openai_docs` only to browse or discover pages when there is no clear query.
 6. Preserve explicit model targets even when current docs name a newer model; mention newer guidance only as optional.
-7. For dynamic latest/current/default targets, treat the `latestModelInfo` migration and prompting paths as opaque. Resolve them against `https://developers.openai.com` when needed, then fetch those exact URLs directly.
-8. If a prompting URL resolves to a combined model-guidance page, extract only `## Prompting Best Practices` through the next H2 heading.
-9. If an exact fetch remains unhelpful, use a focused Docs MCP search for the same official page. If that also fails, return bounded uncertainty instead of guessing.
 
 ## Model Upgrade Workflow
 
@@ -49,7 +53,7 @@ If a requested page is unavailable, contains only a title or no substantive body
 For a model or prompt upgrade:
 
 1. Inventory active model strings, aliases, defaults, prompts, routers, fallbacks, registries, capability metadata, pricing data, tests, and model-picker surfaces before editing.
-2. Preserve the old effective reasoning effort when the new model's omitted default would change behavior. Do not invent model limits, prices, fields, or capabilities; verify them in current docs.
+2. Compare supported parameters and defaults. Preserve the old effective reasoning effort when supported, or flag the incompatibility. Do not invent model limits, prices, fields, or capabilities; verify them in current docs.
 3. Run the repository's focused tests, formatting, lint, and type checks for the changed path.
 4. Compare representative old and new behavior. Check output contracts, tool use, latency/cost-sensitive routes, caching, structured outputs, multimodal inputs, and downstream parsers when applicable.
 5. Review the final diff for accidental changes to historical, pinned, provider-specific, or out-of-scope model usage.
