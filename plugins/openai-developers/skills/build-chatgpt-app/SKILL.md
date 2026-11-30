@@ -8,7 +8,7 @@ Use this skill for Apps SDK projects that combine an MCP server with a ChatGPT-f
 
 ## Before You Build
 
-1. Use `openai-docs` to fetch the [plugin reference](https://developers.openai.com/plugins/reference). For new UI, use MCP Apps and OpenAI MCP extensions. Check compatibility before changing an existing widget.
+1. Use `openai-docs` first for current Apps SDK guidance.
 2. If the requested app or verification flow calls the OpenAI API, use `openai-platform-api-key` before API-backed implementation, execution, or smoke tests.
 3. Inspect the target repo before choosing architecture.
 

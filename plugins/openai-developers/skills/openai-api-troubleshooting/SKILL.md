@@ -17,13 +17,12 @@ Use this for runtime OpenAI API failures after a request has already been made. 
    - If a key must be created or configured, explicitly hand off to `openai-platform-api-key`; do not stop at generic "create a fresh key" advice.
 
 3. Quota or credit exhaustion
-   - For HTTP 429, check `error.code` in the [API error guide](https://developers.openai.com/api/docs/guides/error-codes). Several billing failures share the type `insufficient_quota`. Retrying cannot resolve a billing limit.
-   - For `credit_balance_exhausted`, direct the user to [add credits](https://platform.openai.com/settings/organization/billing). Do not purchase credits or change billing settings.
-   - For `project_spend_limit_exceeded`, check the enforced cap in [project settings](https://platform.openai.com/settings/). For `organization_spend_limit_exceeded`, check [organization limits](https://platform.openai.com/settings/organization/limits). For `organization_usage_limit_exceeded`, request a higher approved usage limit.
+   - Treat `insufficient_quota`, "current quota", "billing quota", "run out of credits", or "no balance left" as billing/quota exhaustion, not ordinary throttling.
+   - For exhausted credits, prompt the user to add credits and include [Add API credits](https://platform.openai.com/settings/organization/billing/overview). Do not purchase credits or change billing settings.
+   - Link usage caps to `https://platform.openai.com/settings/organization/limits`.
    - If ambiguous, say it may be credits or a spend limit and consult `openai-docs`; when useful, note that ChatGPT subscriptions and API billing are separate.
 
 4. Rate limits
-   - Respect `Retry-After` when present. For `slow_down`, reduce the request rate and increase it gradually.
    - Route `rate_limit_exceeded`, requests-per-minute, tokens-per-minute, or retry-after guidance without quota language to throttling.
    - Recommend pacing, batching, exponential backoff, or lower concurrency; do not suggest buying credits unless the error also indicates quota exhaustion.
 

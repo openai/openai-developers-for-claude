@@ -77,7 +77,6 @@ test("troubleshooting skill classifies concrete OpenAI API failures", () => {
   assert.match(skill, /blocked access to api\.openai\.com/i);
   assert.match(skill, /401 invalid_api_key/i);
   assert.match(skill, /429 insufficient_quota/i);
-  assert.match(skill, /project_spend_limit_exceeded/);
   assert.match(skill, /429 rate_limit_exceeded/i);
   assert.match(skill, /403 model_not_found/i);
   assert.match(skill, /billing/);
