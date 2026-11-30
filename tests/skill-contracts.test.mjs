@@ -18,6 +18,7 @@ test("docs skill routes OpenAI questions through the public Docs MCP server", ()
   assert.match(skill, /https:\/\/developers\.openai\.com\/mcp/);
   assert.match(skill, /OpenAI Docs MCP/i);
   assert.match(skill, /official OpenAI domains/i);
+  assert.ok(skill.includes("https://developers.openai.com/api/docs/models"));
 });
 
 test("routing descriptions stay sharp for overlapping developer intents", () => {
@@ -36,7 +37,7 @@ test("routing descriptions stay sharp for overlapping developer intents", () => 
 
   assert.match(buildApp, /explicitly wants a ChatGPT App/i);
   assert.match(buildApp, /MCP server plus widget UI/i);
-  assert.match(submission, /submission import file from an MCP server/i);
+  assert.match(submission, /plugin directory submission/i);
   assert.match(troubleshooting, /401 invalid_api_key/i);
   assert.match(troubleshooting, /429 insufficient_quota/i);
   assert.match(apiKey, /provider-unspecified AI app/i);
@@ -83,17 +84,20 @@ test("troubleshooting skill classifies concrete OpenAI API failures", () => {
   assert.match(skill, /do not stop at generic "create a fresh key" advice/i);
 });
 
-test("ChatGPT Apps submission skill has import-file output contract", () => {
+test("ChatGPT Apps submission skill prepares a plugin ZIP", () => {
   const skill = read(
     "plugins/openai-developers/skills/chatgpt-app-submission/SKILL.md",
   );
 
-  assert.match(skill, /chatgpt-app-submission\.json/);
-  assert.match(skill, /positive and negative test cases/i);
+  assert.match(skill, /plugin ZIP/i);
+  assert.match(skill, /five positive and three negative/i);
+  assert.match(skill, /each positive and negative case, put the exact request .* in both `description` and `prompt`/i);
+  assert.match(skill, /each positive and negative case, copy `user_prompt` verbatim into both `description` and `prompt`/i);
+  assert.ok(skill.includes('extensions["com.openai"].publication.release_notes'));
   assert.match(skill, /readOnlyHint/);
-  assert.match(skill, /openWorldHint/);
+  assert.match(skill, /openWorldHint.*read-only web search/i);
   assert.match(skill, /destructiveHint/);
-  assert.match(skill, /outputSchema warnings/i);
+  assert.match(skill, /structuredContent.*outputSchema/i);
   assert.match(skill, /Sensitive data solicitation/i);
 });
 

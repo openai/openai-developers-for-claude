@@ -18,8 +18,12 @@ For model migration or prompting-guidance requests, retrieve the relevant curren
 
 Before inspecting a repository or checking API credentials, classify the model target:
 
+For workload-specific recommendations and specialized models such as image or audio models, start with the [model catalog](https://developers.openai.com/api/docs/models). Fetch the model page and task guide through Docs MCP. For general-purpose model guidance, use the routes below.
+
 - **Latest/current/newest/recommended/default/flagship/unspecified target:** fetch `https://developers.openai.com/api/docs/guides/latest-model.md` through Docs MCP. Read its `latestModelInfo` block and follow the exact `migrationGuide` and `promptingGuide` URLs it provides. Do not infer those URLs or the current model.
 - **Explicitly named target:** preserve that model and fetch `https://developers.openai.com/api/docs/guides/latest-model?model=<requested-model>` through Docs MCP. For example, use `?model=gpt-5.6` or `?model=gpt-5.3-codex`. Do not substitute the current model or guidance for a different model.
+
+Check that the guide body covers the requested model. A shared guide can cover several models. If the URL returns an unrelated default guide, search Docs MCP for the exact model and task.
 
 If a requested page is unavailable, contains only a title or no substantive body, retry the exact URL once through Docs MCP, then use a focused Docs MCP search for the same official guide. If the guide still cannot be retrieved, search only official OpenAI domains such as `developers.openai.com` and `platform.openai.com`. Do not widen to Slack, internal docs, private repositories, or historical launch artifacts. If official sources also fail, state what could not be verified and return bounded uncertainty. Never use bundled or remembered model facts as a fallback.
 
