@@ -62,6 +62,7 @@ test("all expected OpenAI developer skills are present", () => {
     "plugins/openai-developers/skills/agents-sdk/SKILL.md",
     "plugins/openai-developers/skills/build-chatgpt-app/SKILL.md",
     "plugins/openai-developers/skills/chatgpt-app-submission/SKILL.md",
+    "plugins/openai-developers/skills/allowlist-chatgpt-cloud-browser/SKILL.md",
   ];
 
   for (const relativePath of expected) {

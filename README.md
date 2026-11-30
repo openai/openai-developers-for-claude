@@ -13,6 +13,7 @@ This plugin is the Claude Code-facing bundle for OpenAI developer workflows. It 
 - `plugins/openai-developers/skills/agents-sdk/` helps plan and build Agents SDK applications.
 - `plugins/openai-developers/skills/build-chatgpt-app/` helps design and implement ChatGPT Apps SDK projects.
 - `plugins/openai-developers/skills/chatgpt-app-submission/` prepares submission-oriented ChatGPT Apps guidance.
+- [`allowlist-chatgpt-cloud-browser`](plugins/openai-developers/skills/allowlist-chatgpt-cloud-browser/SKILL.md) helps site operators troubleshoot firewall blocks and test access in Dots and ChatGPT Work. Maintain this skill here and copy reviewed updates to the [Cursor plugin](https://github.com/openai/openai-developers-for-cursor).
 
 ## Install
 
