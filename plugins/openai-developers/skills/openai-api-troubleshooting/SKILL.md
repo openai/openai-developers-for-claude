@@ -16,26 +16,26 @@ Use this for runtime OpenAI API failures after a request has already been made. 
    - Route `401`, `invalid_api_key`, missing `OPENAI_API_KEY`, or malformed-key cases to authentication.
    - If a key must be created or configured, explicitly hand off to `openai-platform-api-key`; do not stop at generic "create a fresh key" advice.
 
-3. Billing and usage limits
-   - For HTTP 429, inspect `error.code` before `error.type`. Several billing failures share the type `insufficient_quota`. If the code and message do not identify the cause, ask for the redacted error fields. Do not assume the user needs credits.
-   - `credit_balance_exhausted` means the prepaid balance is empty. Direct the user to [add API credits](https://platform.openai.com/settings/organization/billing).
-   - `organization_spend_limit_exceeded` means the organization reached its enforced spend limit. Ask the owner to review [organization limits](https://platform.openai.com/settings/organization/limits).
-   - `project_spend_limit_exceeded` means the project reached its enforced spend limit. Ask the project owner to review the affected [project settings](https://platform.openai.com/settings/).
-   - `organization_usage_limit_exceeded` means the organization reached its OpenAI-assigned usage limit. Direct the user to request a higher [approved usage limit](https://platform.openai.com/settings/organization/limits) or contact support.
-   - Retrying cannot fix a billing limit. Do not purchase credits or change billing settings.
+3. Quota or credit exhaustion
+   - For HTTP 429, check `error.code` in the [API error guide](https://developers.openai.com/api/docs/guides/error-codes). Several billing failures share the type `insufficient_quota`. Retrying cannot resolve a billing limit.
+   - For `credit_balance_exhausted`, direct the user to [add credits](https://platform.openai.com/settings/organization/billing). Do not purchase credits or change billing settings.
+   - For `project_spend_limit_exceeded`, check the enforced cap in [project settings](https://platform.openai.com/settings/). For `organization_spend_limit_exceeded`, check [organization limits](https://platform.openai.com/settings/organization/limits). For `organization_usage_limit_exceeded`, request a higher approved usage limit.
+   - If ambiguous, say it may be credits or a spend limit and consult `openai-docs`; when useful, note that ChatGPT subscriptions and API billing are separate.
 
 4. Rate limits
-   - For `rate_limit_exceeded`, pace requests and respect `Retry-After` when present. Otherwise use bounded exponential backoff.
-   - For `slow_down`, respect `Retry-After`, reduce the request rate, and increase it gradually.
+   - Respect `Retry-After` when present. For `slow_down`, reduce the request rate and increase it gradually.
+   - Route `rate_limit_exceeded`, requests-per-minute, tokens-per-minute, or retry-after guidance without quota language to throttling.
+   - Recommend pacing, batching, exponential backoff, or lower concurrency; do not suggest buying credits unless the error also indicates quota exhaustion.
 
 5. Model, project, or organization access
-   - For `model_not_found`, verify the exact model ID and project access. For `403`, inspect the message for the specific restriction before attributing it to key permissions.
+   - Treat `403`, `model_not_found`, org/project mismatch, or permission failures as reached-OpenAI-but-not-authorized cases.
+   - Check the model, project, organization, and key scope before guessing.
 
 ## Rules
 
 - Distinguish `insufficient_quota` from ordinary rate limiting even when both arrive as `429`.
 - Distinguish transport failures from API responses; if the request has not reached OpenAI yet, repair the network path before classifying the API failure.
-- Use the [API error codes guide](https://developers.openai.com/api/docs/guides/error-codes) to verify the next step.
+- Prefer the concrete API error code and message over generic heuristics.
 - Keep user-facing answers short: likely class, reason, next action.
 - Do not rotate or create keys here.
 - Use `openai-docs` when remediation depends on current guidance, links, limits behavior, or wording that may drift.

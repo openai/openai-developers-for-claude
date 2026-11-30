@@ -12,7 +12,7 @@ This plugin is the Claude Code-facing bundle for OpenAI developer workflows. It 
 - `plugins/openai-developers/skills/openai-api-troubleshooting/` classifies common runtime API failures and routes users to the right next step.
 - `plugins/openai-developers/skills/agents-sdk/` helps plan and build Agents SDK applications.
 - `plugins/openai-developers/skills/build-chatgpt-app/` helps design and implement ChatGPT Apps SDK projects.
-- `plugins/openai-developers/skills/chatgpt-app-submission/` reviews ChatGPT apps and skills and prepares a local [plugin ZIP and review materials](https://developers.openai.com/plugins/deploy/submission).
+- `plugins/openai-developers/skills/chatgpt-app-submission/` prepares submission-oriented ChatGPT Apps guidance.
 
 ## Install
 
@@ -31,10 +31,6 @@ Alternatively, install from Claude Code:
 /plugin marketplace add openai/openai-developers-for-claude
 /plugin install openai-developers@openai-developers
 ```
-
-## Verify
-
-Start a new Claude Code session and ask which OpenAI model supports image generation. Check that the answer cites the model page from the bundled OpenAI Docs MCP server. In a ChatGPT app project, try `Review this app for plugin directory submission without editing files.` Neither task requires an API key.
 
 ## Local Validation
 
